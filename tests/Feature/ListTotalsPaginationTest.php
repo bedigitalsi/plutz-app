@@ -40,6 +40,12 @@ class ListTotalsPaginationTest extends TestCase
             ->where('totals.sum', fn ($sum) => (float) $sum === 250.0)
             ->where('expenses.last_page', 2));
 
+        // page buttons are translated for Slovenian users
+        app()->setLocale('sl');
+        $links = Expense::query()->paginate(20)->linkCollection();
+        $this->assertStringContainsString('Prejšnja', $links->first()['label']);
+        $this->assertStringContainsString('Naslednja', $links->last()['label']);
+
         // filters still apply to the totals
         $this->actingAs($user)->get(route('expenses.index', ['company' => 'Firma 1']))->assertInertia(fn ($page) => $page
             ->where('totals.count', 11)); // Firma 1, 10-19

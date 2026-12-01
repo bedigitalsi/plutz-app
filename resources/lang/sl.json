@@ -681,5 +681,7 @@
     "email.signed_preheader": "Pogodba je podpisana – podpisan izvod je v prilogi.",
     "email.signed_intro": "hvala za podpis. Pogodba je zdaj podpisana s strani vseh podpisnikov.",
     "email.signed_attachment": "Podpisan izvod pogodbe je v prilogi tega sporočila (PDF). Shranite si ga za svojo evidenco.",
-    "email.signed_see_you": "Veselimo se nastopa!"
+    "email.signed_see_you": "Veselimo se nastopa!",
+    "pagination.previous": "&laquo; Prejšnja",
+    "pagination.next": "Naslednja &raquo;"
 }

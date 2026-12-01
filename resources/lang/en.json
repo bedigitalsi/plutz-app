@@ -681,5 +681,7 @@
     "email.signed_preheader": "The contract is signed – the signed copy is attached.",
     "email.signed_intro": "thank you for signing. The contract has now been signed by all signers.",
     "email.signed_attachment": "The signed copy of the contract is attached to this email (PDF). Please keep it for your records.",
-    "email.signed_see_you": "We look forward to the performance!"
+    "email.signed_see_you": "We look forward to the performance!",
+    "pagination.previous": "&laquo; Previous",
+    "pagination.next": "Next &raquo;"
 }

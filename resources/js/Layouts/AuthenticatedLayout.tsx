@@ -1,7 +1,9 @@
 import Dropdown from '@/Components/Dropdown';
+import MobileNav from '@/Components/MobileNav';
+import NavIcon, { NavIconName } from '@/Components/NavIcons';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Link, usePage } from '@inertiajs/react';
-import { PropsWithChildren, ReactNode, useState } from 'react';
+import { PropsWithChildren, ReactNode, useCallback, useState } from 'react';
 
 export default function Authenticated({
     header,
@@ -13,18 +15,19 @@ export default function Authenticated({
     const permissions: string[] = (auth as any).permissions ?? [];
     const { t } = useTranslation();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
 
     const can = (permission: string) => permissions.includes(permission);
 
-    const allNavLinks = [
-        { label: t('nav.dashboard'), route: 'dashboard', match: 'dashboard' },
-        { label: t('nav.calendar'), route: 'calendar.index', match: 'calendar.*', permission: 'inquiries.view' },
-        { label: t('nav.income'), route: 'incomes.index', match: 'incomes.*', permission: 'income.view' },
-        { label: t('nav.group_costs'), route: 'group-costs.index', match: 'group-costs.*', permission: 'group_costs.view' },
-        { label: t('nav.expenses'), route: 'expenses.index', match: 'expenses.*', permission: 'expenses.view' },
-        { label: t('nav.inquiries'), route: 'inquiries.index', match: 'inquiries.*', permission: 'inquiries.view' },
-        { label: t('nav.contracts'), route: 'contracts.index', match: 'contracts.*', permission: 'contracts.manage' },
-        { label: t('nav.settings'), route: 'settings.index', match: ['settings.*', 'ical-feeds.*', 'cost-types.*', 'performance-types.*', 'contract-templates.*', 'users.*'], permission: 'settings.manage' },
+    const allNavLinks: { label: string; route: string; match: string | string[]; icon: NavIconName; permission?: string }[] = [
+        { label: t('nav.dashboard'), route: 'dashboard', match: 'dashboard', icon: 'dashboard' },
+        { label: t('nav.calendar'), route: 'calendar.index', match: 'calendar.*', icon: 'calendar', permission: 'inquiries.view' },
+        { label: t('nav.income'), route: 'incomes.index', match: 'incomes.*', icon: 'income', permission: 'income.view' },
+        { label: t('nav.group_costs'), route: 'group-costs.index', match: 'group-costs.*', icon: 'fund', permission: 'group_costs.view' },
+        { label: t('nav.expenses'), route: 'expenses.index', match: 'expenses.*', icon: 'expenses', permission: 'expenses.view' },
+        { label: t('nav.inquiries'), route: 'inquiries.index', match: 'inquiries.*', icon: 'inquiries', permission: 'inquiries.view' },
+        { label: t('nav.contracts'), route: 'contracts.index', match: 'contracts.*', icon: 'contracts', permission: 'contracts.manage' },
+        { label: t('nav.settings'), route: 'settings.index', match: ['settings.*', 'ical-feeds.*', 'cost-types.*', 'performance-types.*', 'contract-templates.*', 'users.*'], icon: 'settings', permission: 'settings.manage' },
     ];
 
     const navLinks = allNavLinks.filter(link => !link.permission || can(link.permission));
@@ -33,6 +36,8 @@ export default function Authenticated({
         if (Array.isArray(match)) return match.some(m => route().current(m));
         return route().current(match);
     };
+
+    const initials = (user.name ?? '').split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
 
     return (
         <div className={`min-h-screen ${className || 'bg-plutz-dark'}`}>
@@ -73,7 +78,7 @@ export default function Authenticated({
                                         <button className="flex items-center gap-2 text-stone-400 hover:text-plutz-tan transition-colors">
                                             <div className="size-10 rounded-full border-2 border-plutz-tan p-0.5 overflow-hidden flex items-center justify-center bg-plutz-surface">
                                                 <span className="text-sm font-semibold text-plutz-tan">
-                                                    {user.name?.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)}
+                                                    {initials}
                                                 </span>
                                             </div>
                                         </button>
@@ -92,39 +97,33 @@ export default function Authenticated({
 
                         {/* Mobile hamburger */}
                         <button
-                            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                            className="lg:hidden p-2 text-stone-400 hover:text-plutz-tan transition-colors"
+                            type="button"
+                            onClick={() => setMobileMenuOpen(true)}
+                            aria-label={t('nav.open_menu')}
+                            aria-haspopup="dialog"
+                            aria-expanded={mobileMenuOpen}
+                            aria-controls="mobile-nav"
+                            className="lg:hidden -mr-2 -my-1 flex h-12 w-12 items-center justify-center rounded-full text-stone-400 hover:text-plutz-tan transition-colors"
                         >
-                            <svg className="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                                {!mobileMenuOpen ? (
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-                                ) : (
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                )}
-                            </svg>
+                            <NavIcon name="menu" className="h-6 w-6" strokeWidth={2} />
                         </button>
                     </div>
                 </div>
-
-                {/* Mobile menu */}
-                {mobileMenuOpen && (
-                    <div className="lg:hidden border-t border-plutz-tan/10 bg-plutz-dark">
-                        <div className="px-6 py-4 space-y-2">
-                            {navLinks.map((link) => (
-                                <Link
-                                    key={link.route}
-                                    href={route(link.route)}
-                                    className={`block py-2 text-sm font-medium uppercase tracking-widest transition-colors ${
-                                        isActive(link.match) ? 'text-plutz-tan' : 'text-stone-500 hover:text-plutz-tan'
-                                    }`}
-                                >
-                                    {link.label}
-                                </Link>
-                            ))}
-                        </div>
-                    </div>
-                )}
             </header>
+
+            {/* Mobile menu: outside the header, whose backdrop-filter would trap a fixed panel */}
+            <MobileNav
+                open={mobileMenuOpen}
+                onClose={closeMobileMenu}
+                items={navLinks.map((link) => ({
+                    label: link.label,
+                    href: route(link.route),
+                    icon: link.icon,
+                    active: !!isActive(link.match),
+                }))}
+                user={user}
+                initials={initials}
+            />
 
             {header && (
                 <div className="bg-plutz-surface border-b border-plutz-tan/10">

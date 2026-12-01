@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
+import PaginationLinks from '@/Components/PaginationLinks';
 import { useTranslation } from '@/hooks/useTranslation';
 
 interface Expense {
@@ -18,6 +19,7 @@ interface Expense {
 }
 
 interface Props {
+    totals: { sum: number; count: number };
     expenses: {
         data: Expense[];
         links: any[];
@@ -29,7 +31,7 @@ interface Props {
     };
 }
 
-export default function Index({ expenses, filters }: Props) {
+export default function Index({ expenses, totals, filters }: Props) {
     const { t } = useTranslation();
     const [dateFrom, setDateFrom] = useState(filters.date_from || '');
     const [dateTo, setDateTo] = useState(filters.date_to || '');
@@ -55,7 +57,7 @@ export default function Index({ expenses, filters }: Props) {
     };
 
     const getTotalExpenses = () => {
-        return expenses.data.reduce((sum, expense) => sum + parseFloat(expense.amount.toString()), 0).toFixed(2);
+        return Number(totals?.sum ?? 0).toFixed(2);
     };
 
     return (
@@ -119,7 +121,7 @@ export default function Index({ expenses, filters }: Props) {
                     </div>
 
                     {/* Summary */}
-                    {expenses.data.length > 0 && (
+                    {(totals?.count ?? 0) > 0 && (
                         <div className="mb-6 rounded-lg bg-plutz-surface p-4 shadow-sm">
                             <div className="flex items-center justify-between">
                                 <div>
@@ -128,7 +130,7 @@ export default function Index({ expenses, filters }: Props) {
                                 </div>
                                 <div>
                                     <p className="text-sm text-stone-400">{t('expenses.count')}</p>
-                                    <p className="text-2xl font-bold text-plutz-cream">{expenses.data.length}</p>
+                                    <p className="text-2xl font-bold text-plutz-cream">{totals?.count ?? 0}</p>
                                 </div>
                             </div>
                         </div>
@@ -216,6 +218,8 @@ export default function Index({ expenses, filters }: Props) {
                             </table>
                         </div>
                     )}
+
+                    <PaginationLinks links={expenses.links} />
                 </div>
         </AuthenticatedLayout>
     );

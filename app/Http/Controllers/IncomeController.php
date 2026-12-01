@@ -46,8 +46,15 @@ class IncomeController extends Controller
             $query->where('invoice_issued', $request->invoice_issued === 'yes');
         }
 
+        // Totals over ALL matching rows (not just the 20 on the current page)
+        $totals = [
+            'sum' => round((float) (clone $query)->sum('amount'), 2),
+            'count' => (clone $query)->count(),
+        ];
+
         return Inertia::render('Incomes/Index', [
             'incomes' => $query->paginate(20)->withQueryString(),
+            'totals' => $totals,
             'performanceTypes' => PerformanceType::where('is_active', true)->get(),
             'filters' => $request->only(['date_from', 'date_to', 'performance_type_id', 'has_inquiry', 'invoice_issued']),
         ]);

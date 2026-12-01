@@ -31,8 +31,15 @@ class ExpenseController extends Controller
             $query->where('company_name', 'like', '%' . $request->company . '%');
         }
 
+        // Totals over ALL matching rows (not just the 20 on the current page)
+        $totals = [
+            'sum' => round((float) (clone $query)->sum('amount'), 2),
+            'count' => (clone $query)->count(),
+        ];
+
         return Inertia::render('Expenses/Index', [
             'expenses' => $query->paginate(20)->withQueryString(),
+            'totals' => $totals,
             'filters' => $request->only(['date_from', 'date_to', 'company']),
         ]);
     }
